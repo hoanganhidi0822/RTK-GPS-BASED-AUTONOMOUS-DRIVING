@@ -42,6 +42,10 @@ class PlanningModule(Module):
         self._last_status: PlannerStatus | None = None
         self._throttle = Throttle(2.0)
 
+    def _engaged(self) -> bool:
+        status = self.system.latest()
+        return status is not None and status.state.engaged
+
     def step(self, now: float) -> None:
         route, route_seq = self.route.latest_with_seq()
         output = self.planner.plan(
@@ -58,8 +62,11 @@ class PlanningModule(Module):
         self.out.publish(output)
         self.metrics.observe("planning.cycle", output.debug.planning_time_s)
         if output.status is not self._last_status:
-            if output.status is PlannerStatus.OK:
-                log.info("planner status -> OK")
+            if output.status in (PlannerStatus.OK, PlannerStatus.DISABLED) or (
+                output.status is PlannerStatus.NO_ROUTE and not self._engaged()
+            ):
+                # expected while idle / waiting for a destination
+                log.info("planner status -> %s", output.status.value)
             else:
                 log.warning(
                     "planner status -> %s (%s)", output.status.value, output.debug.rejected or "-"

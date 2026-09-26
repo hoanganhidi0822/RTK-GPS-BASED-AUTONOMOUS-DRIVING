@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rtkad.common.geometry import SE2
 from rtkad.config.schema import StackConfig
@@ -203,10 +204,10 @@ class DebugViewer:
             a.tick_params(labelsize=7)
 
     # ------------------------------------------------------------------ helpers
-    def _body_to_map(self, pose: SE2, pts: list[tuple[float, float]]) -> np.ndarray:
+    def _body_to_map(self, pose: SE2, pts: list[tuple[float, float]]) -> NDArray[np.float64]:
         return pose.apply(np.asarray(pts, dtype=np.float64))
 
-    def _zone(self, pose: SE2, length: float, half_width: float) -> np.ndarray:
+    def _zone(self, pose: SE2, length: float, half_width: float) -> NDArray[np.float64]:
         return self._body_to_map(
             pose,
             [(0.0, -half_width), (length, -half_width), (length, half_width), (0.0, half_width)],

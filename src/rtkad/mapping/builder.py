@@ -83,7 +83,8 @@ def _dedupe(latlon: NDArray[np.float64]) -> NDArray[np.float64]:
         return latlon
     keep = np.ones(len(latlon), dtype=bool)
     keep[1:] = np.any(np.diff(latlon, axis=0) != 0.0, axis=1)
-    return latlon[keep]
+    out: NDArray[np.float64] = latlon[keep]
+    return out
 
 
 def _decimate(xy: NDArray[np.float64], min_spacing: float) -> NDArray[np.intp]:

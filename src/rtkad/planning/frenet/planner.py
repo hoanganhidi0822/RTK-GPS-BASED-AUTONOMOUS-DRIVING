@@ -79,7 +79,9 @@ class FrenetPlanResult:
 
 
 def lateral_offsets(cfg: FrenetConfig) -> FloatArray:
-    grid = np.arange(cfg.lateral_min_m, cfg.lateral_max_m, cfg.lateral_step_m)
+    grid: FloatArray = np.arange(
+        cfg.lateral_min_m, cfg.lateral_max_m, cfg.lateral_step_m, dtype=np.float64
+    )
     if cfg.include_zero_offset and not np.any(np.isclose(grid, 0.0)):
         grid = np.sort(np.append(grid, 0.0))
     return grid
@@ -158,14 +160,16 @@ class FrenetPlanner:
         self.cfg = cfg
         self.checker = CircleCollisionChecker(collision)
         self.d_targets = lateral_offsets(cfg)
-        self.horizons = np.arange(cfg.min_horizon_s, cfg.max_horizon_s, cfg.dt_s)
+        self.horizons: FloatArray = np.arange(
+            cfg.min_horizon_s, cfg.max_horizon_s, cfg.dt_s, dtype=np.float64
+        )
         n = cfg.target_speed_samples
         step = cfg.target_speed_step_mps
-        self.v_targets = np.arange(
-            cfg.target_speed_mps - step * n, cfg.target_speed_mps + step * n, step
+        self.v_targets: FloatArray = np.arange(
+            cfg.target_speed_mps - step * n, cfg.target_speed_mps + step * n, step, dtype=np.float64
         )
         if len(self.v_targets) == 0:
-            self.v_targets = np.array([cfg.target_speed_mps])
+            self.v_targets = np.array([cfg.target_speed_mps], dtype=np.float64)
 
     @property
     def num_candidates(self) -> int:
@@ -256,7 +260,7 @@ class FrenetPlanner:
 
     def _block(self, ref: ReferenceLine, st: FrenetStart, horizon: float) -> _Block:
         cfg = self.cfg
-        t = np.arange(0.0, horizon, cfg.dt_s)
+        t: FloatArray = np.arange(0.0, horizon, cfg.dt_s, dtype=np.float64)
         lat = _eval_poly(
             quintic_coefficients(st.d, st.d_d, st.d_dd, self.d_targets, 0.0, 0.0, horizon), t
         )

@@ -62,6 +62,7 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PL", "PT", "C4", "BLE", "S110"]
 ignore = [
     "PLR0913",  # many-arguments: dataclass-style constructors are explicit on purpose
+    "PLR0917",  # too-many-positional-arguments (newer ruff): same rationale as PLR0913
     "PLR2004",  # magic-value comparison: tests compare against literal expectations
     "PLR0911",
     "PLR0912",

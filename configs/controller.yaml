@@ -17,7 +17,7 @@ control:
     hazard_band: {low_kmh: 6.0, high_kmh: 7.0, level_below: 8, level_inside: 7, level_above: 5}
     level_tau_s: 1.0603                    # alpha 0.91
     stop_level: 1                          # legacy pedestrian / camera-fault stop
-    stop_brake: false
+    stop_brake: true                       # legacy: false (coast at level 1, ~2 m margin in sim)
     emergency_level: 0
     road_following_level: 6
     resume_level: 4

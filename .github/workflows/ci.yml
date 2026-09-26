@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master, "claude/**", "refactor/**"]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check src tests tools
+          black --check src tests tools
+      - name: Type check
+        # numpy stubs of newer releases use syntax that requires the matching target version
+        run: python -m mypy --python-version "${{ matrix.python-version }}"
+      - name: Tests
+        env:
+          MPLBACKEND: Agg
+        run: python -m pytest -q

@@ -38,6 +38,8 @@ def parse_obstacle(spec: str) -> dict[str, object]:
     }
     if rest:
         out["vy_mps"] = float(rest[0])
+    if len(rest) > 1:
+        out["appear_s"] = float(rest[1])
     return out
 
 
@@ -45,7 +47,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--destination", default="khu_d")
     ap.add_argument(
-        "--obstacle", action="append", default=[], help="class:lane:s:lateral[:lateral_speed]"
+        "--obstacle",
+        action="append",
+        default=[],
+        help="class:lane:s:lateral[:lateral_speed[:appear_s]]",
     )
     ap.add_argument("--rtk-loss", default=None, help="start:end seconds of RTK float")
     ap.add_argument("--at", type=float, required=True, help="simulation time to render [s]")

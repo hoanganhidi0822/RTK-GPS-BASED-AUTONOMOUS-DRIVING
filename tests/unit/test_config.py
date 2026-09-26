@@ -108,6 +108,26 @@ def test_range_validation_names_the_section(tmp_path: Path) -> None:
         load_config(tmp_path)
 
 
+def test_target_speed_above_max_speed_is_rejected() -> None:
+    # every candidate would fail the max_speed check and the planner could never succeed
+    with pytest.raises(ConfigError, match=r"planning\.frenet: sampled target speeds"):
+        load_config(CONFIGS, "sim", overrides=parse_override("planning.frenet.max_speed_mps=3.0"))
+    cfg = load_config(
+        CONFIGS,
+        "sim",
+        overrides={
+            "planning": {
+                "frenet": {
+                    "max_speed_mps": 3.0,
+                    "target_speed_mps": 2.5,
+                    "initial_speed_mps": 2.5,
+                }
+            }
+        },
+    )
+    assert cfg.planning.frenet.max_speed_mps == 3.0
+
+
 def test_duplicate_section_is_rejected(tmp_path: Path) -> None:
     (tmp_path / "planner.yaml").write_text("control: {}\n")
     (tmp_path / "controller.yaml").write_text("control: {}\n")

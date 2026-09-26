@@ -220,6 +220,10 @@ class FrenetConfig:
         _require(self.target_speed_samples >= 0, "target_speed_samples must be >= 0")
         _positive("max_speed_mps", self.max_speed_mps)
         _positive("initial_speed_mps", self.initial_speed_mps)
+        # otherwise every candidate is rejected by the max_speed check (planner never succeeds)
+        top = self.target_speed_mps + self.target_speed_samples * self.target_speed_step_mps
+        _require(top <= self.max_speed_mps, "sampled target speeds must not exceed max_speed_mps")
+        _require(self.initial_speed_mps <= self.max_speed_mps, "initial_speed_mps > max_speed_mps")
 
 
 @dataclass(frozen=True, slots=True)
@@ -339,7 +343,9 @@ class LongitudinalConfig:
     hazard_band: SpeedBandConfig = field(default_factory=lambda: SpeedBandConfig(6, 7, 8, 7, 5))
     level_tau_s: float = -0.1 / math.log(0.91)  # legacy alpha 0.91 @ 10 Hz
     stop_level: int = 1  # legacy "stop" for pedestrians / sensor faults
-    stop_brake: bool = False  # legacy: brake line not used for the pedestrian stop
+    # the prototype did not brake for pedestrians / sensor faults (level 1 only); in simulation
+    # that leaves ~2 m to a standing pedestrian instead of ~5 m (docs/refactoring_report.md)
+    stop_brake: bool = True
     emergency_level: int = 0
     road_following_level: int = 6  # legacy seg-mode target
     resume_level: int = 4  # legacy speed_filtered after a pedestrian stop clears
