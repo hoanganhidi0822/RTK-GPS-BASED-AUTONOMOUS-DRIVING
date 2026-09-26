@@ -1,0 +1,8 @@
+# Closed-loop simulation on the campus map (no hardware, no neural networks).
+profile:
+  mode: sim
+perception:
+  backend: none
+  camera: {source: none}
+route:
+  default_destination: khu_d

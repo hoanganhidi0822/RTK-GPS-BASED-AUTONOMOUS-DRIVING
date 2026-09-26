@@ -1,0 +1,10 @@
+visualization:
+  enabled: true
+  rate_hz: 10.0
+  view_behind_m: 10.0
+  view_ahead_m: 35.0
+  view_side_m: 20.0
+  follow_heading: false       # true = ego-up (legacy style), false = north-up
+  show_candidates: true
+  history_s: 30.0
+  record_file: null           # JSON-lines DebugSnapshot recording for offline analysis

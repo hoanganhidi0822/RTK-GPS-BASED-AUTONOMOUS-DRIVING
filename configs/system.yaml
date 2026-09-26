@@ -1,0 +1,11 @@
+# System manager and safety monitor.
+system:
+  initialization_timeout_s: null     # null = wait for localization indefinitely
+  safety:
+    localization_timeout_s: 0.5
+    rtk_recover_hold_s: 3.0          # legacy: RTK fixed for 3 s before leaving fallback
+    road_following_fallback: true    # legacy seg_mode on RTK loss
+    perception_timeout_s: 1.0
+    require_perception: true         # legacy stops on camera error
+    require_actuator: true
+    max_replanning_s: null           # null = keep braking and retrying (legacy)

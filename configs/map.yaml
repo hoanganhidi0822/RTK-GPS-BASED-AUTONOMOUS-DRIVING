@@ -1,0 +1,14 @@
+# HD map, routing and route selection.
+map:
+  map_file: data/maps/hcmute_campus/map.yaml
+
+routing:
+  start_search_radius_m: 10.0        # vehicle must be this close to a lane to start a route
+  start_max_heading_error_deg: 60.0  # ... and roughly aligned with its direction
+  goal_snap_radius_m: 40.0           # unreachable goal -> nearest reachable lane end
+
+route:
+  source: lane_graph          # lane_graph | waypoint_file (legacy merged lat,lon file)
+  waypoint_file: null         # e.g. Assistance_Astar/merged_waypoints.txt
+  default_destination: null   # destination requested automatically at startup
+  auto_engage: true           # legacy: start driving as soon as the route is ready

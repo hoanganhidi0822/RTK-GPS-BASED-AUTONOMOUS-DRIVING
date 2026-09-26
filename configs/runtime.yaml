@@ -1,0 +1,11 @@
+# Scheduling, queues, logging and metrics.
+runtime:
+  autonomy_rate_hz: 10.0      # localization -> system -> planning -> control, fixed rate
+  planning_divider: 1         # plan every N autonomy cycles
+  command_queue_size: 32      # bounded operator command queue (drop-oldest)
+  event_queue_size: 64
+  max_consecutive_errors: 10  # module exceptions in a row before it is declared FAILED
+  metrics_log_period_s: 5.0
+  shutdown_timeout_s: 2.0
+  log_level: INFO
+  log_json_file: null         # e.g. recordings/run.log.jsonl

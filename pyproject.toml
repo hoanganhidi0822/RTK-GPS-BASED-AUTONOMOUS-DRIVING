@@ -66,6 +66,7 @@ ignore = [
     "PLR0911",
     "PLR0912",
     "PLR0915",
+    "N818",     # exception names follow the domain vocabulary (PlannerFailure, ...)
     "RUF001",   # ambiguous unicode in strings (Vietnamese text is intentional)
     "RUF002",
     "RUF003",

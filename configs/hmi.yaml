@@ -1,0 +1,9 @@
+hmi:
+  keyboard: true
+  audio: true
+  sounds:
+    collision_warning: VISUALIZATION/sound/forward_collision_warning.wav
+    destination_reached: VISUALIZATION/sound/reach.wav
+    click: VISUALIZATION/sound/click.wav
+  poi_announcements: true
+  audio_queue_size: 8

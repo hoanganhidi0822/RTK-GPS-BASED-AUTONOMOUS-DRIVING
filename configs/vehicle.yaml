@@ -1,0 +1,32 @@
+# Vehicle geometry and actuator interface (golf cart + STM32 board).
+# Units: metres, degrees where the key says _deg.
+vehicle:
+  wheelbase_m: 1.8            # legacy L / WB
+  length_m: 2.4               # footprint used for visualization
+  width_m: 1.2
+  rear_overhang_m: 0.3        # BASE_LINK (rear axle / GNSS reference point) to rear bumper
+  max_steer_deg: 30.0         # controller saturation (legacy pure pursuit clip)
+  gnss_antenna:               # antenna pose in BASE_LINK (legacy assumed the origin)
+    x_m: 0.0
+    y_m: 0.0
+    z_m: 0.0
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+  camera:                     # camera pose in BASE_LINK (legacy assumed the origin)
+    x_m: 0.0
+    y_m: 0.0
+    z_m: 0.0
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+
+actuator:
+  port: /dev/ttyUSB0          # null = auto-detect (first ttyUSB that does not stream NMEA)
+  baudrate: 115200
+  max_steer_deg: 35           # protocol limit of the STM32 frame
+  max_speed_level: 10         # protocol limit (open-loop throttle level)
+  rounding: truncate          # legacy int() truncation of filtered commands
+  send_rate_hz: 20.0          # latest command re-sent at this rate (heartbeat)
+  command_timeout_s: 0.5      # no fresh command from control -> braking stop frame
+  write_timeout_s: 0.05
+  reconnect_backoff_min_s: 0.5
+  reconnect_backoff_max_s: 5.0

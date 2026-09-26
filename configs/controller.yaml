@@ -1,0 +1,38 @@
+# Lateral (pure pursuit / road following) and longitudinal (speed level) control.
+# Filter time constants reproduce the legacy per-iteration coefficients at 10 Hz:
+#   tau = -0.1 s / ln(alpha)
+control:
+  pure_pursuit:
+    lookahead_m: 4.5
+    use_actual_lookahead_distance: false   # legacy uses the nominal Ld in the formula
+
+  steering_filter:
+    tau_s: 0.2804                          # alpha 0.7
+    tau_road_following_s: 0.1958           # alpha 0.6
+    tau_road_following_intersection_s: 0.4481   # alpha 0.8
+    max_rate_deg_s: null                   # optional slew-rate limit
+
+  longitudinal:
+    cruise_band: {low_kmh: 8.0, high_kmh: 10.0, level_below: 10, level_inside: 9, level_above: 4}
+    hazard_band: {low_kmh: 6.0, high_kmh: 7.0, level_below: 8, level_inside: 7, level_above: 5}
+    level_tau_s: 1.0603                    # alpha 0.91
+    stop_level: 1                          # legacy pedestrian / camera-fault stop
+    stop_brake: false
+    emergency_level: 0
+    road_following_level: 6
+    resume_level: 4
+    goal_cap_max_level: 8                  # legacy slow_down_speed(distance, 8)
+    goal_cap_offset_m: 5.0
+    goal_cap_gain_1pm: 1.0
+    rounding: truncate
+
+  road_following:                          # legacy SegFormer PID (pixels -> degrees)
+    kp_deg_per_px: 0.1
+    ki: 0.0001
+    kd: 0.013
+    integral_limit: 5.0
+    output_limit_deg: 20.0
+    windup_reset_deg: 20.0
+
+  trajectory_timeout_s: 0.5                # older trajectory -> stop
+  localization_timeout_s: 0.5

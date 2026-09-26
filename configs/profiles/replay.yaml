@@ -1,0 +1,12 @@
+# Replay a recorded GNSS log through localization/planning/control (actuator = dry run).
+profile:
+  mode: replay
+  replay_file: autonomous_car/GPS_node/test.csv
+  replay_speed: 1.0
+perception:
+  backend: none
+  camera: {source: none}
+system:
+  safety:
+    require_perception: false
+    require_actuator: false

@@ -1,0 +1,48 @@
+# Behaviour (decision layer) + Frenet sampling planner.
+planning:
+  reference_line:
+    projection_window_m: 15.0      # Frenet projection searched around the previous s
+    reinitialize_distance_m: 5.0   # |d| larger than this -> global re-projection
+
+  frenet:                          # values of the prototype (OPTIMAL_TRAJECTORY)
+    max_speed_mps: 5.5556          # 20 km/h
+    max_accel_mps2: 3.0
+    max_curvature_1pm: 10.0
+    lateral_min_m: -1.0
+    lateral_max_m: 4.02            # MAX_ROAD_WIDTH (6 m) * 0.67, vehicle keeps right
+    lateral_step_m: 0.6
+    include_zero_offset: true      # legacy grid lacked d = 0 (constant 0.2 m left bias)
+    dt_s: 0.3
+    min_horizon_s: 4.0
+    max_horizon_s: 5.0
+    target_speed_mps: 5.0          # 18 km/h (geometry only; speed is set by behaviour)
+    target_speed_step_mps: 0.027778
+    target_speed_samples: 1
+    k_jerk: 0.1
+    k_time: 0.1
+    k_deviation: 1.0
+    k_lateral: 2.0
+    k_longitudinal: 1.0
+    initial_speed_mode: fixed      # fixed (legacy c_speed = 2.8 m/s) | measured
+    initial_speed_mps: 2.8
+    debug_max_candidates: 60
+
+  collision:
+    robot_radius_m: 2.2            # legacy ROBOT_RADIUS
+    ignore_near_fraction: 0.25     # legacy: first quarter of each candidate not checked
+
+  behavior:
+    cruise_speed_mps: 2.5          # 9 km/h, centre of the legacy 8-10 km/h band
+    hazard_speed_mps: 1.8056       # 6.5 km/h
+    road_following_speed_mps: 1.6667
+    pedestrian_zone: {half_width_m: 1.6, length_m: 8.5}   # legacy danger zone
+    pedestrian_confirm_s: 0.01
+    pedestrian_resume_s: 1.5
+    hazard_zone: {half_width_m: 4.0, length_m: 8.0}       # legacy SAFETY_ZONE_X/Z
+    hazard_classes: [pedestrian, cyclist, vehicle]
+    planner_obstacle_classes: [cyclist, vehicle]          # pedestrians -> yield stop
+    goal_tolerance_m: 2.5
+    goal_slowdown_radius_m: 8.0
+    perception_max_age_s: 0.5
+    road_following_handover_s: 1.0                # legacy seg_delay_thang
+    road_following_handover_intersection_s: 6.0   # legacy seg_delay_cua

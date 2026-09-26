@@ -1,0 +1,73 @@
+# Camera + neural networks (YOLO11, Depth Anything V2, SegFormer road segmentation).
+perception:
+  backend: torch            # torch | none
+  device: auto              # auto | cuda | cpu
+  fp16_autocast: true       # CUDA only
+  torch_compile: false      # legacy used torch.compile(max-autotune): long startup
+  warmup_iterations: 2
+
+  camera:
+    source: device          # device | video | none
+    device_index: 2         # legacy camera_index (/dev/video2)
+    video_path: null
+    width_px: 640
+    height_px: 480
+    fps: 60.0
+    undistort: true
+    camera_matrix_file: OBSTACLES/camera_param/camera_matrix.txt
+    distortion_file: OBSTACLES/camera_param/distortion_coefficients.txt
+    open_retries: 5
+    reopen_backoff_s: 1.0
+
+  intrinsics:               # used for back-projecting detections
+    source: config          # config (legacy values) | calibration_file
+    fx_px: 267.0
+    fy_px: 267.0
+    cx_px: 320.0
+    cy_px: 245.0
+
+  detector:
+    enabled: true
+    weights: yolo11n.pt
+    class_map:              # COCO id -> class (legacy dropped bicycles/motorcycles)
+      0: pedestrian
+      1: cyclist
+      2: vehicle
+      3: cyclist
+      5: vehicle
+      7: vehicle
+    min_confidence: 0.25
+    min_box_px: 10.0
+    max_box_px: 400.0
+
+  depth:
+    enabled: true
+    encoder: vits
+    checkpoint: autonomous_car/perception_node/checkpoints/depth_anything_v2_vits.pth
+    input_size_px: 518
+    scale_factor: 1.25      # z = scale / median(normalised disparity) (legacy heuristic)
+    max_depth_m: 30.0
+    max_lateral_m: 8.0
+
+  segmentation:             # pixel rows/offsets of the legacy road-following heuristic
+    enabled: true
+    model_dir: OBSTACLES/Segformer/model_iou_v2
+    input_width_px: 640
+    input_height_px: 480
+    road_class: 1
+    car_class: 2
+    measurement_row_px: 200
+    fallback_row_offset_px: 50
+    car_side_row_start_px: 190
+    intersection_row_px: 240
+    intersection_width_px: 600
+    lane_width_px: 200
+    center_offset_px: 40
+    left_edge_offset_px: 105
+    right_edge_offset_px: 40
+    reference_column_px: 325.0
+
+  scheduler:
+    detect_every_n_frames: 3
+    detect_every_n_frames_road_following: 4
+    segment_every_n_frames: 1

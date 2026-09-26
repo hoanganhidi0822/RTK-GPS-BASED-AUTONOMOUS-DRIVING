@@ -1,0 +1,7 @@
+# Real golf cart: GNSS + STM32 serial ports, camera and GPU models.
+profile:
+  mode: vehicle
+runtime:
+  log_json_file: recordings/vehicle.log.jsonl
+visualization:
+  record_file: recordings/vehicle.debug.jsonl
