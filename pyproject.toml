@@ -94,5 +94,5 @@ pretty = true
 show_error_codes = true
 
 [[tool.mypy.overrides]]
-module = ["serial.*", "cv2.*", "torch.*", "ultralytics.*", "transformers.*", "simpleaudio.*", "matplotlib.*", "scipy.*"]
+module = ["serial.*", "cv2.*", "torch.*", "ultralytics.*", "transformers.*", "simpleaudio.*", "matplotlib.*", "scipy.*", "openai.*"]
 ignore_missing_imports = true
