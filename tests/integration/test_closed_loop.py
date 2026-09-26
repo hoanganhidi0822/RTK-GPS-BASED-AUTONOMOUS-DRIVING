@@ -52,7 +52,7 @@ def test_static_obstacle_is_avoided() -> None:
     assert isinstance(sim, SimHandles)
     assert sim.world.min_actor_distance > 1.0
     # the vehicle left the recorded line to pass the parked car, then came back
-    assert max(o for o in probe.trace.route_offset if o == o) > 1.5
+    assert max(o for o in probe.trace.route_offset if not math.isnan(o)) > 1.5
     assert probe.trace.route_offset[-1] < 0.5
 
 
