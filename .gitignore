@@ -38,3 +38,21 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# ---------------------------------------------------------------------------
+# New stack (rtkad) — generated / cache files
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+!autonomous_car/build/
+# run recordings and benchmark outputs
+recordings/
+# documentation figures and test fixtures must be tracked despite the rules above
+!docs/**/*.png
+!tests/fixtures/**/*.json

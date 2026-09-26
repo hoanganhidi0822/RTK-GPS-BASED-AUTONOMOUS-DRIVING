@@ -1,0 +1,96 @@
+[build-system]
+# hatchling is used (instead of setuptools) so that the legacy ROS2 `setup.py`
+# at the repository root is never executed when installing the new stack.
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rtkad"
+version = "2.0.0"
+description = "RTK-GPS based autonomous driving stack for a campus golf cart (refactored architecture)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Phan Van Hoang Anh" }]
+dependencies = [
+    "numpy>=1.23",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.6"]
+hw = ["pyserial>=3.5", "opencv-python>=4.7"]
+perception = ["torch>=2.0", "ultralytics>=8.1", "transformers>=4.30", "opencv-python>=4.7"]
+audio = ["simpleaudio>=1.0"]
+dev = [
+    "pytest>=7.4",
+    "ruff>=0.4",
+    "black>=24.1",
+    "mypy>=1.8",
+    "types-PyYAML",
+    "matplotlib>=3.6",
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+rtkad = "rtkad.app.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rtkad"]
+
+# --------------------------------------------------------------------------- #
+# Tooling. Only the new stack (src/, tests/, tools/) is linted / type checked;
+# the legacy prototype is kept untouched for reference and A/B comparison.
+# --------------------------------------------------------------------------- #
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "legacy: characterization tests that execute the legacy prototype code",
+    "slow: longer closed-loop simulation tests",
+]
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+include = ["src/**/*.py", "tests/**/*.py", "tools/**/*.py"]
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PL", "PT", "C4", "BLE", "S110"]
+ignore = [
+    "PLR0913",  # many-arguments: dataclass-style constructors are explicit on purpose
+    "PLR2004",  # magic-value comparison: tests compare against literal expectations
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "RUF001",   # ambiguous unicode in strings (Vietnamese text is intentional)
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLC0415", "N802", "N806"]
+"tools/**" = ["PLC0415", "T201"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rtkad"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+include = '^/(src|tests|tools)/.*\.pyi?$'
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/rtkad"]
+strict = true
+warn_unreachable = true
+pretty = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["serial.*", "cv2.*", "torch.*", "ultralytics.*", "transformers.*", "simpleaudio.*", "matplotlib.*", "scipy.*"]
+ignore_missing_imports = true

@@ -94,7 +94,7 @@ class virtual_assistance:
 
     def understanding_record(self):
         client = genai.Client(
-            api_key="AIzaSyAIptARWvsfvfWfubmwI0eBMrBZm2t34oc",
+            api_key=os.environ.get("GEMINI_API_KEY"),
         )
 
         myfile = client.files.upload(file='recorded_audio_1.wav')
