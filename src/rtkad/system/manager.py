@@ -125,8 +125,8 @@ class SystemManager:
         self,
         cfg: ManagerConfig,
         routes: RouteProvider | None,
-        publish_route: Callable[[Route], None],
-        publish_event: Callable[[Event], None],
+        publish_route: Callable[[Route], object],
+        publish_event: Callable[[Event], object],
         request_shutdown: Callable[[], None] = lambda: None,
         start_time: float = 0.0,
     ) -> None:

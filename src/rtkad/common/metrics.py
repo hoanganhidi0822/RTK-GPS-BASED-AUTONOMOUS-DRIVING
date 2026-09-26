@@ -135,14 +135,22 @@ class MetricsRegistry:
         }
 
     def format_summary(self) -> str:
-        """One-line human readable summary of latency stats [ms] and rates [Hz]."""
+        """One-line summary: mean/p95 of every statistic and rates [Hz].
+
+        Statistics are durations in seconds (printed in ms) unless their name ends with a
+        unit suffix (``_m``, ``_mps``, ``_rad``), in which case they are printed as is.
+        """
         snap = self.snapshot()
         parts: list[str] = []
         stats = snap["stats"]
         assert isinstance(stats, dict)
         for name in sorted(stats):
             s = stats[name]
-            if s is not None:
+            if s is None:
+                continue
+            if name.endswith(("_m", "_mps", "_rad")):
+                parts.append(f"{name}={s.mean:.3f}/{s.p95:.3f}")
+            else:
                 parts.append(f"{name}={s.mean * 1e3:.1f}/{s.p95 * 1e3:.1f}ms")
         rates = snap["rates"]
         assert isinstance(rates, dict)

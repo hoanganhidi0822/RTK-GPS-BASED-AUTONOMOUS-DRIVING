@@ -3,7 +3,7 @@
 Priorities (highest first), mirroring the prototype's control loop:
 
 1. system state: not engaged -> DISENGAGED; emergency/failed -> EMERGENCY_STOP;
-   paused / replanning / goal reached -> HOLD; sensor fault (SAFETY_STOP) -> STOP
+   paused / replanning / goal reached / completed -> HOLD; sensor fault (SAFETY_STOP) -> STOP
 2. pedestrian in the danger zone (debounced) -> YIELD_STOP until the zone has been clear
    for ``pedestrian_resume_s`` (the prototype did not restart the timer when the pedestrian
    came back during the countdown; this implementation does)
@@ -118,7 +118,12 @@ class BehaviorPlanner:
         cruise = min(cfg.cruise_speed_mps, inp.lane_speed_limit_mps)
         mode: LongitudinalMode
         target: float
-        if not state.engaged and state not in (SystemState.EMERGENCY_STOP, SystemState.FAILED):
+        if state is SystemState.COMPLETED:
+            # hold the vehicle at the destination (the prototype braked while the arrival
+            # sound played and then released the brake)
+            mode, target = LongitudinalMode.HOLD, 0.0
+            reasons.append("destination reached")
+        elif not state.engaged and state not in (SystemState.EMERGENCY_STOP, SystemState.FAILED):
             mode, target = LongitudinalMode.DISENGAGED, 0.0
             reasons.append(f"system {state.value}")
         elif state in (SystemState.EMERGENCY_STOP, SystemState.FAILED):

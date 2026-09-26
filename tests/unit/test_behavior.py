@@ -71,7 +71,7 @@ def test_pedestrian_overrides_hazard() -> None:
         (SystemState.REPLANNING, LongitudinalMode.HOLD),
         (SystemState.SAFETY_STOP, LongitudinalMode.STOP),
         (SystemState.EMERGENCY_STOP, LongitudinalMode.EMERGENCY_STOP),
-        (SystemState.COMPLETED, LongitudinalMode.DISENGAGED),
+        (SystemState.COMPLETED, LongitudinalMode.HOLD),
     ],
 )
 def test_system_state_mapping(state: SystemState, mode: LongitudinalMode) -> None:
