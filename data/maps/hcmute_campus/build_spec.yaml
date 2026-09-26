@@ -1,0 +1,106 @@
+# Build specification of the HCMUTE campus lane map.
+#
+# Source data: the RTK traces recorded for the prototype (Assistance_Astar/MAP_NT).
+#   THUAN  = one driving direction around the campus loop, NGHICH = the opposite one.
+# Each lane is a directed centreline between two named nodes; traces covering several
+# edges are split at the vertex closest to the node. Node coordinates are the prototype's
+# A* checkpoints (Assistance_Astar/main_atar_gps.py: Graph.coordinates).
+#
+# Rebuild with:  python tools/build_map.py data/maps/hcmute_campus/build_spec.yaml
+name: hcmute_campus
+origin: {lat_deg: 10.8532570333, lon_deg: 106.7715131967}
+trace_root: ../../../Assistance_Astar/MAP_NT
+max_split_distance_m: 15.0
+max_part_gap_m: 15.0
+min_point_spacing_m: 0.3      # drop standstill GNSS jitter (mm-scale segments)
+join_blend_m: 4.0             # spread the ~1 m lateral offset between two recordings
+junction_max_gap_m: 15.0      # lanes further apart than this are not connected
+junction_max_heading_change_deg: 100.0
+
+lane_defaults:
+  speed_limit_mps: 2.8          # ~10 km/h campus limit (informational)
+  left_width_m: 4.02            # prototype road model: 6 m road, vehicle keeps right
+  right_width_m: 1.98
+
+nodes:
+  A:  {lat_deg: 10.8532733433, lon_deg: 106.7715069217, name: Khu C}
+  BB: {lat_deg: 10.852302,     lon_deg: 106.771424,     name: Khu D}
+  B:  {lat_deg: 10.8514838933, lon_deg: 106.77131014,   name: Nga ba Trung Tam}
+  J:  {lat_deg: 10.8507759083, lon_deg: 106.7715805667, name: Toa Trung Tam (cong truoc)}
+  TT: {lat_deg: 10.851281935,  lon_deg: 106.7719588833, name: Toa Trung Tam}
+  C:  {lat_deg: 10.851238,     lon_deg: 106.772669,     name: Nga ba Viet Duc}
+  CC: {lat_deg: 10.851554,     lon_deg: 106.772746,     name: Toa Viet Duc}
+  F:  {lat_deg: 10.852364,     lon_deg: 106.772835,     name: Nga ba Co Khi}
+  G:  {lat_deg: 10.85324,      lon_deg: 106.772932,     name: Xuong Go}
+  H:  {lat_deg: 10.853319,     lon_deg: 106.772592,     name: H}
+  I:  {lat_deg: 10.853541,     lon_deg: 106.772572,     name: I}
+  K:  {lat_deg: 10.853686,     lon_deg: 106.771636,     name: K}
+
+lanes:
+  # ---------------------------------------------------------------- THUAN direction
+  - {id: T_A_BB, from: A,  to: BB, group: THUAN, parts: [{trace: THUAN/waypoint_1.txt}]}
+  - {id: T_BB_B, from: BB, to: B,  group: THUAN, parts: [{trace: THUAN/waypoint_2.txt}]}
+  - {id: T_B_TT, from: B,  to: TT, group: THUAN, parts: [{trace: THUAN/waypoint_3.txt}]}
+  - {id: T_TT_C, from: TT, to: C,  group: THUAN, parts: [{trace: THUAN/waypoint_4.txt}]}
+  - {id: T_C_CC, from: C,  to: CC, group: THUAN, parts: [{trace: THUAN/waypoint_5.txt}]}
+  - {id: T_CC_F, from: CC, to: F,  group: THUAN, parts: [{trace: THUAN/waypoints_6.txt, end: F}]}
+  - id: T_F_G
+    from: F
+    to: G
+    group: THUAN
+    parts:
+      - {trace: THUAN/waypoints_6.txt, start: F}
+      - {trace: THUAN/waypoints_7.txt, end: G}
+  - {id: T_G_H, from: G, to: H, group: THUAN, parts: [{trace: THUAN/waypoints_7.txt, start: G, end: H}]}
+  - {id: T_H_I, from: H, to: I, group: THUAN, parts: [{trace: THUAN/waypoints_7.txt, start: H, end: I}]}
+  - {id: T_I_K, from: I, to: K, group: THUAN, parts: [{trace: THUAN/waypoints_7.txt, start: I, end: K}]}
+  # K -> A was only partially recorded in this direction (legacy mapped it to an empty
+  # file): the lane ends ~30 m before A, which the validation reports as NODE_FAR.
+  - {id: T_K_A, from: K, to: A, group: THUAN, parts: [{trace: THUAN/waypoints_7.txt, start: K}]}
+  - id: T_J_TT
+    from: J
+    to: TT
+    group: THUAN
+    parts:
+      - {trace: THUAN/waypoints_10_trungtam.txt}
+      - {trace: THUAN/waypoint_3_tt.txt}
+  # ---------------------------------------------------------------- NGHICH direction
+  - {id: N_A_K,  from: A,  to: K,  group: NGHICH, parts: [{trace: NGHICH/waypoint_1.txt, end: K}]}
+  - {id: N_K_I,  from: K,  to: I,  group: NGHICH, parts: [{trace: NGHICH/waypoint_1.txt, start: K, end: I}]}
+  - {id: N_I_H,  from: I,  to: H,  group: NGHICH, parts: [{trace: NGHICH/waypoint_1.txt, start: I, end: H}]}
+  - {id: N_H_G,  from: H,  to: G,  group: NGHICH, parts: [{trace: NGHICH/waypoint_1.txt, start: H, end: G}]}
+  - id: N_G_F
+    from: G
+    to: F
+    group: NGHICH
+    parts:
+      - {trace: NGHICH/waypoint_1.txt, start: G}
+      - {trace: NGHICH/waypoint_2.txt, end: F}
+  - {id: N_F_CC, from: F,  to: CC, group: NGHICH, parts: [{trace: NGHICH/waypoint_2.txt, start: F}]}
+  - {id: N_CC_C, from: CC, to: C,  group: NGHICH, parts: [{trace: NGHICH/waypoint_3.txt, end: C}]}
+  - {id: N_C_TT, from: C,  to: TT, group: NGHICH, parts: [{trace: NGHICH/waypoint_3.txt, start: C}]}
+  - {id: N_TT_B, from: TT, to: B,  group: NGHICH, parts: [{trace: NGHICH/waypoint_4.txt, end: B}]}
+  - {id: N_B_BB, from: B,  to: BB, group: NGHICH, parts: [{trace: NGHICH/waypoint_4.txt, start: B}]}
+  - {id: N_BB_A, from: BB, to: A,  group: NGHICH, parts: [{trace: NGHICH/waypoint_5.txt}]}
+  - {id: N_B_J,  from: B,  to: J,  group: NGHICH, parts: [{trace: NGHICH/MAP_TRUNG_TAM_NGHICH.txt}]}
+
+destinations:                 # operator keys used by the GUI buttons / voice assistant
+  khu_c:           {node: A,  display_name: Khu C}
+  khu_d:           {node: BB, display_name: Khu D}
+  trung_tam:       {node: TT, display_name: Toa Trung Tam}
+  trung_tam_truoc: {node: J,  display_name: Toa Trung Tam (cong truoc)}
+  viet_duc:        {node: CC, display_name: Toa Viet Duc}
+  go:              {node: G,  display_name: Xuong Go}
+
+pois:                         # area announcements (legacy VOICE/voice.py)
+  - {id: khu_c,     name: Khu C,           lat_deg: 10.853212809462221, lon_deg: 106.77152053728717, radius_m: 50, audio: VOICE/toanha/khu_c.wav}
+  - {id: khu_d,     name: Khu D,           lat_deg: 10.852303121191104, lon_deg: 106.77141033390284, radius_m: 50, audio: VOICE/audio/KhoaDien.wav}
+  - {id: khu_f,     name: Khu F,           lat_deg: 10.851896027202086, lon_deg: 106.77277995969585, radius_m: 30, audio: VOICE/toanha/toaF.wav}
+  - {id: trung_tam, name: Toa Trung Tam,   lat_deg: 10.851304164955788, lon_deg: 106.77200006697142, radius_m: 50, audio: VOICE/audio/toaTrungTam.wav}
+  - {id: maker,     name: Maker Space,     lat_deg: 10.851603865021001, lon_deg: 106.77336561933349, radius_m: 20, audio: VOICE/audio/MakerSpace.wav}
+  - {id: viet_duc,  name: Toa Viet Duc,    lat_deg: 10.851516990762079, lon_deg: 106.77274485037545, radius_m: 20, audio: VOICE/toanha/vietduc.wav}
+  - {id: co_khi,    name: Co Khi Dong Luc, lat_deg: 10.852385926815334, lon_deg: 106.77285134596933, radius_m: 20, audio: VOICE/audio/cokhidongluc.wav}
+  - {id: tien_loi,  name: Tien Loi,        lat_deg: 10.851006360834074, lon_deg: 106.77124753517441, radius_m: 30, audio: VOICE/toanha/tien_loi.wav}
+
+parking_slots: []
+stop_lines: []
