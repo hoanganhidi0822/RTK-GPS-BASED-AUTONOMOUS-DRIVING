@@ -265,8 +265,9 @@ class BehaviorConfig:
     goal_tolerance_m: float = 2.5
     goal_slowdown_radius_m: float = 8.0
     perception_max_age_s: float = 0.5  # older object lists are ignored
-    road_following_handover_s: float = 1.0  # legacy seg_delay_thang
-    road_following_handover_intersection_s: float = 6.0  # legacy seg_delay_cua
+    # legacy seg_delay_thang; the prototype's 6 s intersection delay (seg_delay_cua) never had
+    # an effect because trajectory steering is kept for as long as an intersection is seen
+    road_following_handover_s: float = 1.0
 
     def __post_init__(self) -> None:
         _positive("goal_tolerance_m", self.goal_tolerance_m)

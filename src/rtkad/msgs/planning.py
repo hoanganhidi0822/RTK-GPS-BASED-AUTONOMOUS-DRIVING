@@ -104,14 +104,16 @@ class PlannerStatus(Enum):
 
 
 class LongitudinalMode(Enum):
-    """Longitudinal behaviour decided by the decision layer (priority: last = highest)."""
+    """Longitudinal behaviour decided by the decision layer."""
 
+    DISENGAGED = "disengaged"  # autonomy not in control: throttle 0, brake released
     CRUISE = "cruise"
-    GOAL_APPROACH = "goal_approach"
+    GOAL_APPROACH = "goal_approach"  # slowing down towards the destination
     HAZARD_SLOW = "hazard_slow"  # object inside the hazard zone
-    YIELD_STOP = "yield_stop"  # pedestrian inside the danger zone
-    STOP = "stop"  # safety stop (sensor fault, not engaged, goal reached)
-    EMERGENCY_STOP = "emergency_stop"  # braking stop (planner failure, emergency)
+    YIELD_STOP = "yield_stop"  # pedestrian inside the danger zone (prototype soft stop)
+    STOP = "stop"  # safety stop because of a sensor fault (prototype soft stop)
+    HOLD = "hold"  # braking standstill: goal reached, paused, replanning
+    EMERGENCY_STOP = "emergency_stop"  # braking stop, latched by the system manager
 
 
 class LateralSource(Enum):
@@ -130,6 +132,9 @@ class BehaviorDecision:
     goal_reached: bool = False
     hazard_count: int = 0
     pedestrian_in_danger_zone: bool = False
+    road_following_fallback: bool = False  # RTK lost: camera road-following speed regime
+    at_intersection: bool = False  # road segmentation reports an intersection
+    resumed: bool = False  # True on the cycle a yield stop was released
 
 
 @dataclass(frozen=True, slots=True)

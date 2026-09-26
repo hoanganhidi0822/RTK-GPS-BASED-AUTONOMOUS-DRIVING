@@ -44,5 +44,5 @@ planning:
     goal_tolerance_m: 2.5
     goal_slowdown_radius_m: 8.0
     perception_max_age_s: 0.5
-    road_following_handover_s: 1.0                # legacy seg_delay_thang
-    road_following_handover_intersection_s: 6.0   # legacy seg_delay_cua
+    road_following_handover_s: 1.0     # legacy seg_delay_thang (trajectory steering is
+                                       # kept while an intersection is detected)
