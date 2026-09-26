@@ -67,6 +67,7 @@ ignore = [
     "PLR0912",
     "PLR0915",
     "N818",     # exception names follow the domain vocabulary (PlannerFailure, ...)
+    "PLC0415",  # optional hardware/GPU dependencies (serial, cv2, torch) are imported lazily
     "RUF001",   # ambiguous unicode in strings (Vietnamese text is intentional)
     "RUF002",
     "RUF003",
