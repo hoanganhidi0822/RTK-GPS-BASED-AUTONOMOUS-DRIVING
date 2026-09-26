@@ -355,7 +355,7 @@ def test_controller_road_following_fallback() -> None:
     cmd = None
     for i in range(10):
         t = 1.0 + 0.1 * i
-        perception = PerceptionResult(Header(t, FrameId.BASE_LINK), i, (), road, None, True)
+        perception = PerceptionResult(Header(t, FrameId.BASE_LINK), i, (), t, road, None, True)
         planner = _planner(t, lateral=LateralSource.ROAD_FOLLOWING, fallback=True)
         cmd = c.compute(ControllerInput(t, _vs(t), planner, perception))
     assert cmd is not None

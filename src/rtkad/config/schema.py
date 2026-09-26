@@ -479,7 +479,6 @@ class SegmentationConfig:
     car_side_row_start_px: int = 190
     intersection_row_px: int = 240
     intersection_width_px: int = 600
-    lane_width_px: int = 200
     center_offset_px: int = 40
     left_edge_offset_px: int = 105
     right_edge_offset_px: int = 40

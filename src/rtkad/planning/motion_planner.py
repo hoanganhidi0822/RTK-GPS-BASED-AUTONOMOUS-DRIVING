@@ -93,7 +93,7 @@ class MotionPlanner:
 
     def _fresh_objects(self, inp: PlannerInput) -> tuple[DetectedObject, ...]:
         p = inp.perception
-        if p is None or inp.now - p.header.stamp > self.cfg.behavior.perception_max_age_s:
+        if p is None or inp.now - p.objects_stamp > self.cfg.behavior.perception_max_age_s:
             return ()
         return p.objects
 
@@ -179,7 +179,7 @@ class MotionPlanner:
             s_d = max(vs.speed, 0.0)
         start = FrenetStart(proj.s, s_d, proj.d, d_d, d_dd)
 
-        capture = inp.perception.header.stamp if inp.perception is not None else inp.now
+        capture = inp.perception.objects_stamp if inp.perception is not None else inp.now
         obstacles = self._obstacles_map(objects, capture)
         result = self.frenet.plan(ref, start, obstacles)
         debug = PlannerDebugInfo(

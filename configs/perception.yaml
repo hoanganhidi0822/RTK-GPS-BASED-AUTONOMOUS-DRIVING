@@ -61,7 +61,6 @@ perception:
     car_side_row_start_px: 190
     intersection_row_px: 240
     intersection_width_px: 600
-    lane_width_px: 200
     center_offset_px: 40
     left_edge_offset_px: 105
     right_edge_offset_px: 40

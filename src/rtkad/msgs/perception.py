@@ -96,9 +96,10 @@ class ModelDiagnostics:
 class PerceptionResult:
     """Everything the rest of the stack knows about the camera scene at one instant."""
 
-    header: Header  # stamp = capture time of the frame the objects were measured on
+    header: Header  # stamp = capture time of the processed frame (road measurement)
     frame_seq: int
     objects: tuple[DetectedObject, ...]
+    objects_stamp: float  # capture time of the frame the objects were measured on [s]
     road_following: RoadFollowingMeasurement | None
     free_space: FreeSpace | None
     camera_ok: bool

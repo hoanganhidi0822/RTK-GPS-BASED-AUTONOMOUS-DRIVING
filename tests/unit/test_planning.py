@@ -185,7 +185,7 @@ def test_motion_planner_uses_capture_time_pose_for_obstacles() -> None:
     # vehicle moved 2.5 m between image capture (t=1.0) and planning (t=2.0)
     mp.plan(planner_input(1.0, vehicle(10.0, 0.0, 0.0, 1.0)))
     obj = DetectedObject(ObjectClass.VEHICLE, 0.9, 12.0, 0.0, 12.0, (0, 0, 1, 1))
-    perception = PerceptionResult(Header(1.0, FrameId.BASE_LINK), 1, (obj,), None, None, True)
+    perception = PerceptionResult(Header(1.0, FrameId.BASE_LINK), 1, (obj,), 1.0, None, None, True)
     out = mp.plan(planner_input(1.2, vehicle(12.5, 0.0, 0.0, 1.2), perception))
     assert out.debug.obstacles_xy[0] == pytest.approx((22.0, 0.0), abs=0.3)
 
@@ -204,7 +204,7 @@ def test_motion_planner_failure_modes() -> None:
         DetectedObject(ObjectClass.VEHICLE, 0.9, 12.0, float(d), 12.0, (0, 0, 1, 1))
         for d in np.arange(-5.0, 6.0, 0.5)
     )
-    perception = PerceptionResult(Header(2.0, FrameId.BASE_LINK), 1, wall, None, None, True)
+    perception = PerceptionResult(Header(2.0, FrameId.BASE_LINK), 1, wall, 2.0, None, None, True)
     blocked = mp.plan(planner_input(2.0, vehicle(10.0, 0.0, 0.0, 2.0), perception))
     assert blocked.status is PlannerStatus.NO_FEASIBLE_CANDIDATE
     assert blocked.consecutive_failures == 1
