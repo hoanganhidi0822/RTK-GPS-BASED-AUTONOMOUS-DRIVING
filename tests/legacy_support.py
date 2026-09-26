@@ -37,7 +37,13 @@ def load_legacy_module(relative_path: str, module_name: str) -> ModuleType:
         raise ImportError(relative_path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
-    spec.loader.exec_module(module)
+    # The legacy tree tracks its __pycache__ directories in git: never rewrite them.
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
     return module
 
 
