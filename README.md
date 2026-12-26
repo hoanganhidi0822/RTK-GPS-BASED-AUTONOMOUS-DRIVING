@@ -8,6 +8,7 @@
 
 <p>
 <img src="https://img.shields.io/badge/IEEE%20HSI-2025-00629B?style=flat-square&logo=ieee&logoColor=white" alt="IEEE HSI: 2025">
+<a href="https://arxiv.org/abs/2507.12449"><img src="https://img.shields.io/badge/arXiv-2507.12449-B31B1B?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv: 2507.12449"></a>
 <img src="https://img.shields.io/badge/ROS%202-Humble-22314E?style=flat-square&logo=ros&logoColor=white" alt="ROS 2: Humble">
 <img src="https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch: deep learning">
 <img src="https://img.shields.io/badge/STM32-actuation-03234B?style=flat-square&logo=stmicroelectronics&logoColor=white" alt="STM32: actuation">
@@ -155,7 +156,7 @@ export OPENAI_API_KEY="..."   # Assistance_Astar/bin/test_openai.py
 
 ## Citation
 
-If this work is useful in your research, please cite:
+If this work is useful in your research, please cite [our paper](https://arxiv.org/abs/2507.12449):
 
 ```bibtex
 @inproceedings{phan2025vision,
@@ -163,7 +164,10 @@ If this work is useful in your research, please cite:
   author    = {Phan, Van-Hoang-Anh and Nguyen, Chi-Tam and Duong, Minh-Thien and
                Phan, Thanh-Danh and Doan, Trung-Au and Le, My-Ha},
   booktitle = {IEEE International Conference on Human System Interaction (HSI)},
-  year      = {2025}
+  year      = {2025},
+  eprint    = {2507.12449},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
 }
 ```
 
