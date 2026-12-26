@@ -110,6 +110,16 @@ flowchart LR
   CTL -- UART --> MCU[STM32]
 ```
 
+### API keys
+
+The voice assistant and its test scripts read their keys from the environment:
+
+```bash
+export GEMINI_API_KEY="..."   # speech understanding
+export FPT_API_KEY="..."      # FPT.AI text to speech
+export OPENAI_API_KEY="..."   # Assistance_Astar/bin/test_openai.py
+```
+
 ### Standalone Python
 
 `run.sh` grants access to the serial ports and starts `main_seg.py`. Before running it:

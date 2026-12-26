@@ -18,7 +18,7 @@ cf.cf_destination = "none"
 url = 'https://api.fpt.ai/hmi/tts/v5'
 
 headers = {
-    'api-key': 'K5jOdAj46wLFqOHkgDwROHE7AFs7ZlCx',
+    'api-key': os.environ.get('FPT_API_KEY', ''),
     'speed': '0',
     'voice': 'banmai'
 }
@@ -94,7 +94,7 @@ class virtual_assistance:
 
     def understanding_record(self):
         client = genai.Client(
-            api_key="AIzaSyAIptARWvsfvfWfubmwI0eBMrBZm2t34oc",
+            api_key=os.environ["GEMINI_API_KEY"],
         )
 
         myfile = client.files.upload(file='recorded_audio_1.wav')

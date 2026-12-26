@@ -7,7 +7,7 @@ import time
 import textwrap
 
 # Cấu hình API
-API_KEY = 'K5jOdAj46wLFqOHkgDwROHE7AFs7ZlCx'
+API_KEY = os.environ['FPT_API_KEY']
 TTS_URL = 'https://api.fpt.ai/hmi/tts/v5'
 VOICE = 'banmai'
 SPEED = '-0.2'

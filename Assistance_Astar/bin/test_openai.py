@@ -1,10 +1,11 @@
+import os
 import openai
 import speech_recognition as sr
 from pydub import AudioSegment
 from pydub.playback import play
 
 from openai import OpenAI
-client = OpenAI(api_key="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")  # thay YOUR_API_KEY bằng key của bạn
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])  # thay YOUR_API_KEY bằng key của bạn
 
 # Hàm ghi âm và nhận diện tiếng nói tiếng Việt
 import sounddevice as sd
