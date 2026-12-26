@@ -4,7 +4,9 @@
 
 ### Monocular 3D obstacle perception and Frenet-frame planning on a real golf cart
 
-**Phan Van Hoang Anh**<br><sub>Intelligent Systems Laboratory (ISLab), HCMUTE</sub>
+**Van-Hoang-Anh Phan** · Chi-Tam Nguyen · Doan-Trung Au · Thanh-Danh Phan · Minh-Thien Duong · My-Ha Le<br><sub>Intelligent Systems Laboratory (ISLab), HCMUTE</sub>
+
+[**Paper**](https://arxiv.org/abs/2507.12449) · [**Video**](https://www.youtube.com/watch?v=FoXiO5S_tA8)
 
 <p>
 <img src="https://img.shields.io/badge/IEEE%20HSI-2025-00629B?style=flat-square&logo=ieee&logoColor=white" alt="IEEE HSI: 2025">
@@ -44,6 +46,8 @@ Each frame is undistorted, then passed to the detector and the depth network. Th
 
 <p align="center"><img src="assets/perception_examples.png" width="96%" alt="Detection, monocular depth and road segmentation"></p>
 
+<p align="center"><img src="assets/coordinate_setup.png" width="52%" alt="Camera, vehicle and obstacle coordinate systems, with depth and offset distances"></p>
+
 ### 2. Frenet optimal trajectory
 
 The reference route is fitted with a cubic spline. Candidate trajectories are sampled as polynomials over lateral offset $d$ and time horizon $T$, then scored by jerk, duration and deviation:
@@ -65,15 +69,54 @@ Candidates that violate the speed, acceleration, curvature or collision checks a
 
 ## Results
 
-Measured on the vehicle at the HCMUTE campus.
+All figures below are from [our HSI 2025 paper](https://arxiv.org/abs/2507.12449), measured on the vehicle or on data collected at the HCMUTE campus. **Bold** marks the best value.
 
-| Quantity | Result |
+| System | Result |
 |---|---|
-| Localization accuracy (RTK fix) | ± 10 cm |
-| Obstacle position error, longitudinal | < 0.2 m |
-| Obstacle position error, lateral | < 0.3 m |
-| Mean trajectory tracking error | ≈ 0.20 m |
-| Perception throughput (RTX 3050 Ti) | ≈ 20 FPS |
+| End-to-end rate, with depth, detection and planning in parallel | 16 FPS |
+| Lateral path tracking error at 10 km/h | < 0.2 m |
+| Range within which avoidance was safe | about 15 m |
+
+### Obstacle distance error
+
+Absolute error in meters against measured ground truth. Depth is the distance ahead of the vehicle, offset is the distance to the side.
+
+| Ground truth | Depth Anything V2 (used) | MiDaS | Monodepth2 |
+|---|---|---|---|
+| Depth 3 m | 0.148 | **0.102** | 0.222 |
+| Depth 5 m | **0.047** | 0.392 | 0.516 |
+| Depth 8 m | **0.080** | 0.156 | 3.919 |
+| Depth 15 m | **0.366** | 5.353 | 3.059 |
+| Offset 0 m | 0.073 | **0.011** | 0.058 |
+| Offset 1 m | **0.045** | 0.202 | 0.282 |
+| Offset 2 m | **0.047** | 0.114 | 0.126 |
+| Offset 3 m | **0.051** | 0.104 | 0.330 |
+
+### Model selection
+
+| Depth model | Params (M) | FLOPs (G) | FPS |
+|---|---|---|---|
+| **Depth Anything V2** (used) | 24.18 | 41.30 | 20 |
+| MiDaS | 344 | 526.40 | 11 |
+| Monodepth2 | 14.33 | 8.04 | 31 |
+
+| Detector | Params (M) | Precision | Recall | mAP50 | FPS |
+|---|---|---|---|---|---|
+| YOLOv9t | 1.9 | 97.7 | 99.5 | 99.4 | 60 |
+| YOLOv10n | 2.7 | 97.7 | 97.5 | 99.3 | 80 |
+| **YOLO11n** (used) | 2.6 | 97.3 | 98.6 | 99.3 | 84 |
+
+<sub>Detectors were trained and evaluated on 3,000 annotated campus images, split 70:15:15. Accuracy is nearly equal, so speed decided the choice.</sub>
+
+### Obstacle avoidance on the road
+
+The cart was tested in three situations: one parked obstacle, several obstacles, and a narrow passage with obstacles on both sides.
+
+<p align="center"><img src="assets/avoidance_scenarios.png" width="52%" alt="Three test scenarios: single obstacle, multiple obstacles and narrow passage"></p>
+
+<p align="center"><img src="assets/avoidance_results.jpg" width="98%" alt="Detection, depth map and planned path over time for the three scenarios"></p>
+
+<sub>From top to bottom: time. In each group: detections, depth map, and planned path. (a) Single obstacle, (b) multiple obstacles, (c) narrow passage.</sub>
 
 ## Hardware
 
@@ -81,10 +124,10 @@ Measured on the vehicle at the HCMUTE campus.
 
 | Component | Part |
 |---|---|
-| Vehicle | Electric golf cart |
-| Compute | Onboard PC with an NVIDIA GPU |
+| Vehicle | Modified EZGO electric golf cart |
+| Compute | Onboard PC: Intel Core i7-12700H, NVIDIA 3050 Ti GPU, 8 GB RAM |
 | Camera | IMX335 USB, monocular |
-| Positioning | Sino GNSS M900 RTK receiver, BNO055 compass support |
+| Positioning | Sino GNSS M900 RTK receiver, ± 10 cm with an RTK fix, BNO055 compass support |
 | Low-level control | STM32 over UART, 115200 baud |
 | Actuators | Geared steering motor, brake motor |
 
@@ -151,6 +194,8 @@ export OPENAI_API_KEY="..."   # Assistance_Astar/bin/test_openai.py
 ## Limitations
 
 - Monocular depth is relative. Metric scale depends on calibration for a specific camera and mounting pose.
+- Depth error grows with distance, which limits safe avoidance to about 15 m.
+- One front camera leaves blind spots at the sides and rear.
 - Obstacles are handled frame by frame, without multi-object tracking or motion prediction.
 - Localization relies on an RTK fix and degrades under dense canopy or near tall buildings.
 
@@ -161,8 +206,8 @@ If this work is useful in your research, please cite [our paper](https://arxiv.o
 ```bibtex
 @inproceedings{phan2025vision,
   title     = {Vision-based perception for autonomous vehicles in obstacle avoidance scenarios},
-  author    = {Phan, Van-Hoang-Anh and Nguyen, Chi-Tam and Duong, Minh-Thien and
-               Phan, Thanh-Danh and Doan, Trung-Au and Le, My-Ha},
+  author    = {Phan, Van-Hoang-Anh and Nguyen, Chi-Tam and Au, Doan-Trung and
+               Phan, Thanh-Danh and Duong, Minh-Thien and Le, My-Ha},
   booktitle = {IEEE International Conference on Human System Interaction (HSI)},
   year      = {2025},
   eprint    = {2507.12449},
@@ -177,7 +222,7 @@ If this work is useful in your research, please cite [our paper](https://arxiv.o
 
 ## Acknowledgements
 
-Developed at the Intelligent Systems Laboratory (ISLab), HCMUTE. The ROS 2 package is maintained by Minh Tan. This project builds on [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), [SegFormer](https://github.com/NVlabs/SegFormer) and [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics), and on the planner of Werling et al., *Optimal Trajectory Generation for Dynamic Street Scenarios in a Frenet Frame*, ICRA 2010.
+Developed at the Intelligent Systems Laboratory (ISLab), HCMUTE, and funded by HCMUTE under project grant T2024-02ĐH. The ROS 2 package is maintained by Minh Tan. This project builds on [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), [SegFormer](https://github.com/NVlabs/SegFormer) and [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics), and on the planner of Werling et al., *Optimal Trajectory Generation for Dynamic Street Scenarios in a Frenet Frame*, ICRA 2010.
 
 ---
 
